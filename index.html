@@ -465,6 +465,35 @@
     .chart-point { fill: white; stroke: #2f7d32; stroke-width: 3; }
     .chart-axis-label { fill: #475569; font-size: 12px; }
     .chart-value-label { fill: #1f2933; font-size: 12px; font-weight: 800; }
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(145deg, #edf8ea, #f8faf6);
+    }
+    .login-card {
+      width: min(420px, 100%);
+      padding: 28px;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 12px 34px rgba(0,0,0,.12);
+    }
+    .login-card h1 { margin: 0 0 8px; color: #2f7d32; }
+    .login-card p { color: #64748b; }
+    .login-card label { display: block; margin-top: 14px; font-weight: 700; }
+    .login-card input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px;
+      border: 1px solid #cbd5c0;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    .login-card button { width: 100%; margin-top: 18px; }
+    .login-status { min-height: 22px; margin-top: 12px; color: #b42318; font-weight: 700; }
+    .cloud-user { font-size: 13px; opacity: .9; }
 
     @media (max-width: 640px) {
       main { padding: 14px; }
@@ -477,11 +506,25 @@
   </style>
 </head>
 <body>
+  <section id="loginPage" class="login-page">
+    <div class="login-card">
+      <h1>甘蔗汁小铺</h1>
+      <p>员工登录后，订单将在所有设备之间自动同步。</p>
+      <label>邮箱<input type="email" id="loginEmail" autocomplete="username"></label>
+      <label>密码<input type="password" id="loginPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter') signIn()"></label>
+      <button id="loginBtn" class="primary" type="button" onclick="signIn()">登录</button>
+      <div id="loginStatus" class="login-status"></div>
+    </div>
+  </section>
+
+  <div id="appShell" class="hidden">
   <header>
     <h1 id="appTitle">甘蔗汁小铺</h1>
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
       <button id="langSwitch" class="secondary" type="button" onclick="toggleLanguage()">English</button>
       <div id="todayText"></div>
+      <span id="cloudUserText" class="cloud-user"></span>
+      <button class="secondary" type="button" onclick="signOut()">退出</button>
     </div>
   </header>
 
@@ -606,9 +649,14 @@
       <div id="reportTable"></div>
     </section>
   </main>
+  </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const STORE_PREFIX = 'ZLL';
+    const SUPABASE_URL = 'https://kedftxpknvzerjrsefkw.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5tfC8lgiVZi3Yvhv9eNEeQ_iZhYaoXe';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const translations = {
       zh: {
@@ -665,6 +713,7 @@
     let orders = JSON.parse(localStorage.getItem('caneOrders') || '[]');
     let currentOrder = null;
     let reportRange = 'all';
+    let cloudChannel = null;
 
     updateClock();
     setInterval(updateClock, 1000);
@@ -672,7 +721,93 @@
     function saveOrders() {
       localStorage.setItem('caneOrders', JSON.stringify(orders));
       renderAll();
-    startNewOrder();
+    }
+
+    async function signIn() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const status = document.getElementById('loginStatus');
+      if (!email || !password) {
+        status.textContent = '请输入邮箱和密码。';
+        return;
+      }
+      status.textContent = '正在登录…';
+      document.getElementById('loginBtn').disabled = true;
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      document.getElementById('loginBtn').disabled = false;
+      if (error) {
+        status.textContent = '登录失败，请检查邮箱和密码。';
+        return;
+      }
+      status.textContent = '';
+      await showCloudApp(data.session);
+    }
+
+    async function signOut() {
+      if (cloudChannel) {
+        await supabaseClient.removeChannel(cloudChannel);
+        cloudChannel = null;
+      }
+      await supabaseClient.auth.signOut();
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginPage').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+    }
+
+    async function showCloudApp(session) {
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('cloudUserText').textContent = session?.user?.email || '';
+      await loadCloudOrders(true);
+      subscribeToCloudOrders();
+      startNewOrder();
+      applyLanguage();
+    }
+
+    async function loadCloudOrders(migrateLocal = false) {
+      const cachedOrders = JSON.parse(localStorage.getItem('caneOrders') || '[]');
+      const { data, error } = await supabaseClient
+        .from('shop_orders')
+        .select('order_no, order_data, updated_at')
+        .order('updated_at', { ascending: false });
+      if (error) {
+        console.error('Unable to load cloud orders', error);
+        return;
+      }
+      if (migrateLocal && data.length === 0 && cachedOrders.length > 0) {
+        const rows = cachedOrders.map(order => ({ order_no: order.orderNo, order_data: order }));
+        const { error: migrationError } = await supabaseClient.from('shop_orders').upsert(rows);
+        if (!migrationError) orders = cachedOrders;
+      } else {
+        orders = data.map(row => row.order_data).filter(Boolean);
+      }
+      localStorage.setItem('caneOrders', JSON.stringify(orders));
+      renderAll();
+    }
+
+    function subscribeToCloudOrders() {
+      if (cloudChannel) supabaseClient.removeChannel(cloudChannel);
+      cloudChannel = supabaseClient
+        .channel('shop-orders-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'shop_orders' }, () => loadCloudOrders(false))
+        .subscribe();
+    }
+
+    async function syncOrderToCloud(order) {
+      const { error } = await supabaseClient
+        .from('shop_orders')
+        .upsert({ order_no: order.orderNo, order_data: order });
+      if (error) console.error('Unable to save cloud order', error);
+    }
+
+    async function deleteOrderFromCloud(orderNo) {
+      const { error } = await supabaseClient.from('shop_orders').delete().eq('order_no', orderNo);
+      if (error) console.error('Unable to delete cloud order', error);
+    }
+
+    async function initializeCloudApp() {
+      const { data } = await supabaseClient.auth.getSession();
+      if (data.session) await showCloudApp(data.session);
     }
 
     function generateOrderNo() {
@@ -1024,7 +1159,7 @@
         if (!confirm(t('zeroPayment'))) return;
       }
       const now = new Date();
-      orders.unshift({
+      const placedOrder = {
         ...currentOrder,
         cash,
         card,
@@ -1032,8 +1167,10 @@
         status: 'processing',
         createdAt: now.toISOString(),
         completedAt: null
-      });
+      };
+      orders.unshift(placedOrder);
       saveOrders();
+      syncOrderToCloud(placedOrder);
       startNewOrder();
     }
 
@@ -1043,6 +1180,7 @@
         order.status = 'completed';
         order.completedAt = new Date().toISOString();
         saveOrders();
+        syncOrderToCloud(order);
       }
     }
 
@@ -1050,6 +1188,7 @@
       if (!confirm(t('deleteConfirm'))) return;
       orders = orders.filter(o => o.orderNo !== orderNo);
       saveOrders();
+      deleteOrderFromCloud(orderNo);
     }
 
     function formatMoney(num) { return `$${Number(num || 0).toFixed(2)}`; }
@@ -1381,9 +1520,7 @@
       renderReport();
     }
 
-    renderAll();
-    startNewOrder();
-    applyLanguage();
+    initializeCloudApp();
   </script>
 </body>
 </html>
