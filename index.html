@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>甘蔗汁小铺</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      background: #f5f7f2;
+      color: #1f2933;
+    }
+    header {
+      background: #2f7d32;
+      color: white;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 22px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 20px;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      overflow-x: auto;
+    }
+    .tab-btn, button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .tab-btn { background: #e8f1e4; color: #2f5f2e; white-space: nowrap; }
+    .tab-btn.active { background: #2f7d32; color: white; }
+    main { padding: 22px; max-width: 1200px; margin: auto; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.07);
+      margin-bottom: 18px;
+    }
+    .primary { background: #2f7d32; color: white; }
+    .secondary { background: #e2e8d9; color: #27472b; }
+    .danger { background: #d9534f; color: white; }
+    .success { background: #12805c; color: white; }
+    .hidden { display: none !important; }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .product-card {
+      border: 2px solid #e0e7d8;
+      border-radius: 14px;
+      padding: 16px;
+      background: #fbfdf9;
+      cursor: pointer;
+      transition: background-color .18s ease, border-color .18s ease, transform .12s ease, box-shadow .18s ease;
+      user-select: none;
+    }
+    .product-card:hover {
+      border-color: #a9c8a0;
+      background: #f4faef;
+      box-shadow: 0 6px 14px rgba(47,125,50,.08);
+    }
+    .product-card:active {
+      transform: scale(.99);
+    }
+    .product-card.selected {
+      border-color: #2f7d32;
+      background: #edf8ea;
+      box-shadow: 0 8px 18px rgba(47,125,50,.13);
+    }
+    .product-card h3 { margin: 0 0 12px; font-size: 18px; }
+    .product-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .product-confirm-btn {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 50%;
+      padding: 0;
+      background: #2f7d32;
+      color: white;
+      font-size: 28px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(47,125,50,.22);
+    }
+    .product-confirm-btn:hover { background: #276a2a; }
+    .ice-picker {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 2px solid #c7d8bf;
+    }
+    .refill-section {
+      padding-top: 2px;
+    }
+    .refill-section + .refill-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 2px solid #d7e2d1;
+    }
+    .refill-option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .refill-choice.selected-choice,
+    .normal-ice-choice.selected-choice {
+      background: #2f7d32;
+      color: white;
+      box-shadow: 0 3px 8px rgba(47,125,50,.18);
+    }
+    .normal-ice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    
+    .add-btn{
+      width:42px;
+      height:42px;
+      border-radius:50%;
+      padding:0;
+      font-size:28px;
+      line-height:1;
+      background:#2f7d32;
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-left:auto;
+    }
+
+    .ice-chip { background: #e8f1e4; color: #27472b; margin: 4px 6px 4px 0; }
+    .cart-box { margin-top: 18px; padding: 14px; border-radius: 14px; background: #f7faf4; border: 1px solid #dbe3d0; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px dashed #dbe3d0; }
+    .cart-item:last-child { border-bottom: none; }
+    .mini-danger { background: #f2d4d2; color: #8a2420; padding: 6px 10px; border-radius: 8px; font-size: 13px; }
+    .ice-options label, .pay-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 12px;
+      margin-top: 8px;
+    }
+    .step-title { font-size: 20px; font-weight: 700; margin: 6px 0 14px; }
+    input[type="number"], input[type="date"], input[type="time"] {
+      padding: 10px 12px;
+      border: 1px solid #cbd5c0;
+      border-radius: 10px;
+      font-size: 15px;
+      width: 140px;
+    }
+    .pay-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 0;
+      border-bottom: 1px solid #edf0e8;
+    }
+    .pay-method-choice {
+      margin: 0 !important;
+      cursor: pointer;
+    }
+    .pay-method-choice input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pay-method-label {
+      min-width: 76px;
+      padding: 10px 16px;
+      border: 2px solid #cbd5c0;
+      border-radius: 10px;
+      background: #f7faf4;
+      color: #27472b;
+      font-weight: 700;
+      text-align: center;
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+    }
+    .pay-method-choice:hover .pay-method-label {
+      border-color: #7eae76;
+      background: #edf8ea;
+    }
+    .pay-method-choice input:checked + .pay-method-label {
+      border-color: #2f7d32;
+      background: #2f7d32;
+      color: white;
+      box-shadow: 0 4px 10px rgba(47,125,50,.2);
+    }
+    .pay-method-choice input:focus-visible + .pay-method-label {
+      outline: 3px solid rgba(47,125,50,.28);
+      outline-offset: 2px;
+    }
+    .payment-method-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .payment-cart-summary {
+      margin-bottom: 20px;
+      padding: 16px;
+      border: 1px solid #dbe3d0;
+      border-radius: 14px;
+      background: #f7faf4;
+    }
+    .payment-cart-title { margin-bottom: 10px; font-size: 18px; font-weight: 800; }
+    .payment-cart-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) 70px 100px 100px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px dashed #dbe3d0;
+    }
+    .payment-cart-row.header { color: #64748b; font-size: 13px; font-weight: 700; }
+    .payment-cart-row span:not(:first-child) { text-align: right; }
+    .payment-cart-total {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #000;
+    }
+    .payment-cart-discount { color: #b45309; }
+    .payment-cart-payable { color: #2f7d32; }
+    .payment-method-btn {
+      border: 2px solid #cbd5c0;
+      background: #f7faf4;
+      color: #27472b;
+    }
+    .payment-method-btn.active {
+      border-color: #2f7d32;
+      background: #2f7d32;
+      color: white;
+      box-shadow: 0 4px 10px rgba(47,125,50,.2);
+    }
+    .payment-detail-label { min-width: 76px; font-weight: 800; }
+    .coupon-btn {
+      position: relative;
+      width: 108px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      overflow: visible;
+      border: none;
+      border-radius: 0;
+      background: #c60019;
+      color: white;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      box-shadow: 0 6px 16px rgba(174,0,20,.2);
+      pointer-events: none;
+    }
+    .coupon-btn::before,
+    .coupon-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 10px;
+      height: 100%;
+      pointer-events: none;
+      background: radial-gradient(circle at center, white 0 4px, transparent 4.5px) center top / 10px 14px repeat-y;
+    }
+    .coupon-btn::before { left: -5px; }
+    .coupon-btn::after { right: -5px; }
+    .coupon-selection {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 4px 6px;
+    }
+    .add-coupon-btn {
+      background: #fff4cf;
+      color: #8a4b00;
+      border: 1px solid #d49a18;
+    }
+    .coupon-tickets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .coupon-ticket { position: relative; padding: 5px 5px 0 0; }
+    .coupon-remove-btn {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      z-index: 2;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: #1f2933;
+      color: white;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(0,0,0,.25);
+    }
+    .coupon-remove-btn:hover { background: #d9534f; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .order-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .order-card {
+      background: white;
+      border-left: 7px solid #2f7d32;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.07);
+    }
+    .order-card.done { border-left-color: #64748b; }
+    .order-no { font-size: 18px; font-weight: 800; }
+    .meta { color: #64748b; font-size: 14px; margin: 4px 0 10px; }
+    .new-order-number-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      color: #1f2933;
+      font-size: 40px;
+      font-weight: 700;
+    }
+    #newOrderNo {
+      color: #2f7d32;
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+    .item-line { padding: 8px 0; border-bottom: 1px dashed #dbe3d0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #edf0e8;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #e8f1e4; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .report-filter-btn.active { background: #2f7d32; color: white; box-shadow: 0 3px 8px rgba(47,125,50,.2); }
+    .report-display-filter { position: relative; }
+    .report-display-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 30;
+      width: 280px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 10px;
+      border: 1px solid #dbe3d0;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 12px 28px rgba(0,0,0,.16);
+    }
+    .report-display-menu label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .report-display-menu label:hover { background: #f4faef; }
+    .report-display-menu input { width: 18px; height: 18px; accent-color: #2f7d32; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .summary-box {
+      background: white;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.07);
+    }
+    .summary-box > span { color: #000; font-weight: 800; }
+    .summary-box .num { font-size: 26px; font-weight: 800; margin-top: 8px; color: #2f7d32; }
+    .empty { padding: 32px; text-align: center; color: #64748b; background: white; border-radius: 14px; }
+    .flavor-chart-card{background:white;border-radius:14px;padding:20px;box-shadow:0 6px 18px rgba(0,0,0,.07);margin-bottom:18px}
+    .flavor-chart-layout{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+    .pie-chart{width:260px;height:260px;flex:0 0 260px}
+    .chart-legend{flex:1;min-width:260px}
+    .legend-row{display:grid;grid-template-columns:18px minmax(90px,1fr) 70px 70px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #edf0e8;font-size:16px}
+    .legend-dot{width:14px;height:14px;border-radius:50%}
+    .legend-count,.legend-percent{text-align:right;font-weight:700}
+    .chart-empty{color:#64748b;padding:30px 0;text-align:center;width:100%}
+
+    .flavor-toggle-box {
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.07);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .flavor-toggle-btn {
+      width: 100%;
+      border-radius: 0;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      color: #1f2933;
+      text-align: left;
+      font-size: 17px;
+    }
+    .flavor-toggle-btn:hover { background: #f7faf4; }
+    .flavor-toggle-icon {
+      font-size: 22px;
+      transition: transform .2s ease;
+    }
+    .flavor-toggle-box.open .flavor-toggle-icon { transform: rotate(180deg); }
+    .flavor-toggle-content {
+      display: none;
+      padding: 0 20px 20px;
+    }
+    .flavor-toggle-box.open .flavor-toggle-content { display: block; }
+    .time-trend-chart { width: 100%; overflow-x: auto; }
+    .time-trend-svg { display: block; width: 100%; min-width: 680px; height: 320px; }
+    .chart-axis { stroke: #94a3b8; stroke-width: 1.5; }
+    .chart-grid-line { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 4 4; }
+    .chart-line { fill: none; stroke: #2f7d32; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+    .chart-point { fill: white; stroke: #2f7d32; stroke-width: 3; }
+    .chart-axis-label { fill: #475569; font-size: 12px; }
+    .chart-value-label { fill: #1f2933; font-size: 12px; font-weight: 800; }
+
+    @media (max-width: 640px) {
+      main { padding: 14px; }
+      header h1 { font-size: 18px; }
+      .tab-btn, button { padding: 10px 12px; font-size: 14px; }
+      th, td { font-size: 13px; padding: 9px; }
+      .payment-method-options { grid-template-columns: 1fr; }
+      .payment-cart-row { grid-template-columns: minmax(120px, 1fr) 44px 66px 66px; gap: 6px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="appTitle">甘蔗汁小铺</h1>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <button id="langSwitch" class="secondary" type="button" onclick="toggleLanguage()">English</button>
+      <div id="todayText"></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button id="tabOrder" class="tab-btn active" onclick="showPage('orderPage', this)">新订单</button>
+    <button id="tabProcessing" class="tab-btn" onclick="showPage('processingPage', this)">处理中订单</button>
+    <button id="tabCompleted" class="tab-btn" onclick="showPage('completedPage', this)">已完成订单</button>
+    <button id="tabReport" class="tab-btn" onclick="showPage('reportPage', this)">分析报告</button>
+  </nav>
+
+  <main>
+    <section id="orderPage" class="page active">
+      <div id="orderForm" class="card">
+        <div class="meta new-order-number-line"><span id="orderNoLabel">订单号：</span><strong id="newOrderNo"></strong></div>
+
+        <div id="stepProducts">
+          <div class="product-grid" id="productGrid"></div>
+          <div class="cart-box"><strong id="cartTitle">当前订单商品</strong><div id="cartList" class="meta" style="margin-top:8px;">还没有添加商品</div></div>
+          <div id="productActions" class="actions hidden">
+            <button id="nextBtn" class="primary" onclick="goPaymentStep()">下一步</button>
+            <button class="secondary cancel-btn" onclick="cancelNewOrder()">取消</button>
+          </div>
+        </div>
+
+        <div id="stepPayment" class="hidden">
+          <div id="paymentOrderSummary" class="payment-cart-summary"></div>
+          <div class="coupon-selection">
+            <button id="addCouponBtn" class="add-coupon-btn" type="button" onclick="applyOrderCoupon()">添加优惠卷</button>
+            <div id="couponTickets" class="coupon-tickets hidden"></div>
+          </div>
+          <div id="paymentTitle" class="step-title">选择支付方式</div>
+          <div class="payment-method-options">
+            <button id="cashMethodBtn" class="payment-method-btn" type="button" onclick="selectPaymentMethod('cash')">现金</button>
+            <button id="cardMethodBtn" class="payment-method-btn" type="button" onclick="selectPaymentMethod('card')">刷卡</button>
+            <button id="mixedMethodBtn" class="payment-method-btn" type="button" onclick="selectPaymentMethod('mixed')">现金&amp;刷卡</button>
+          </div>
+          <input type="checkbox" id="cashCheck" class="hidden">
+          <input type="checkbox" id="cardCheck" class="hidden">
+          <div id="paymentDetails" class="hidden">
+            <div id="cashPayRow" class="pay-row hidden">
+              <span id="cashLabel" class="payment-detail-label">现金</span>
+              <span>$</span><input type="number" id="cashAmount" min="0" step="0.01" value="10.00">
+            </div>
+            <div id="cardPayRow" class="pay-row hidden">
+              <span id="cardLabel" class="payment-detail-label">刷卡</span>
+              <span>$</span><input type="number" id="cardAmount" min="0" step="0.01" value="10.00">
+            </div>
+          </div>
+          <div id="paymentActions" class="actions">
+            <button id="backBtn" class="secondary" onclick="backProductStep()">上一步</button>
+            <button id="confirmBtn" class="success hidden" onclick="confirmOrder()">确认下单</button>
+            <button class="secondary cancel-btn" onclick="cancelNewOrder()">取消</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="processingPage" class="page">
+      <h2 id="processingHeading">处理中订单</h2>
+      <div id="processingList" class="order-list"></div>
+    </section>
+
+    <section id="completedPage" class="page">
+      <h2 id="completedHeading">已完成订单</h2>
+      <div class="filters">
+        <label><span class="date-label">日期：</span><input type="date" id="completedDate" onchange="renderCompleted()"></label>
+        <button id="showAllCompletedBtn" class="secondary" onclick="clearCompletedDate()">显示全部</button>
+      </div>
+      <div id="completedTable"></div>
+    </section>
+
+    <section id="reportPage" class="page">
+      <h2 id="reportHeading">分析报告</h2>
+      <div class="filters">
+        <label><span id="startDateLabel">开始日期：</span><input type="date" id="reportStartDate" onchange="handleReportDateChange()"></label>
+        <label><span id="endDateLabel">结束日期：</span><input type="date" id="reportEndDate" onchange="handleReportDateChange()"></label>
+        <button id="todayBtn" class="secondary report-filter-btn" onclick="selectReportRange('today', this)">今天</button>
+        <button id="recentThreeBtn" class="secondary report-filter-btn" onclick="selectReportRange('recent3', this)">最近三天</button>
+        <button id="allBtn" class="secondary report-filter-btn active" onclick="selectReportRange('all', this)">全部</button>
+        <div class="report-display-filter">
+          <button id="reportDisplayFilterBtn" class="secondary" type="button" onclick="toggleReportDisplayFilter()">筛选器</button>
+          <div id="reportDisplayMenu" class="report-display-menu hidden">
+            <label><input class="report-section-check" type="checkbox" value="total" checked onchange="applyReportVisibility()"><span id="filterTotalLabel">总金额</span></label>
+            <label><input class="report-section-check" type="checkbox" value="cash" checked onchange="applyReportVisibility()"><span id="filterCashLabel">现金总额</span></label>
+            <label><input class="report-section-check" type="checkbox" value="card" checked onchange="applyReportVisibility()"><span id="filterCardLabel">刷卡总额</span></label>
+            <label><input class="report-section-check" type="checkbox" value="coupon" onchange="applyReportVisibility()"><span id="filterCouponLabel">优惠卷使用总金额</span></label>
+            <label><input class="report-section-check" type="checkbox" value="orders" onchange="applyReportVisibility()"><span id="filterOrdersLabel">总订单量</span></label>
+            <label><input class="report-section-check" type="checkbox" value="cups" onchange="applyReportVisibility()"><span id="filterCupsLabel">总杯数</span></label>
+            <label><input class="report-section-check" type="checkbox" value="refills" onchange="applyReportVisibility()"><span id="filterRefillsLabel">续杯数量</span></label>
+            <label><input class="report-section-check" type="checkbox" value="flavor" onchange="applyReportVisibility()"><span id="filterFlavorLabel">口味分析</span></label>
+            <label><input class="report-section-check" type="checkbox" value="time" onchange="applyReportVisibility()"><span id="filterTimeLabel">时间趋势</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-box report-section" data-report-section="total"><span id="summaryTotalLabel">总金额</span><div class="num" id="reportTotal">$0.00</div></div>
+        <div class="summary-box report-section" data-report-section="cash"><span id="summaryCashLabel">现金总额</span><div class="num" id="reportCash">$0.00</div></div>
+        <div class="summary-box report-section" data-report-section="card"><span id="summaryCardLabel">刷卡总额</span><div class="num" id="reportCard">$0.00</div></div>
+        <div class="summary-box report-section hidden" data-report-section="coupon"><span id="summaryCouponLabel">优惠卷使用总金额</span><div class="num" id="reportCouponTotal">$0.00</div></div>
+        <div class="summary-box report-section hidden" data-report-section="orders"><span id="summaryOrderLabel">总订单量</span><div class="num" id="reportOrderCount">0</div></div>
+        <div class="summary-box report-section hidden" data-report-section="cups"><span id="summaryCountLabel">总杯数</span><div class="num" id="reportCount">0</div></div>
+        <div class="summary-box report-section hidden" data-report-section="refills"><span id="summaryRefillLabel">续杯数量</span><div class="num" id="reportRefillCount">0</div></div>
+      </div>
+      <div id="flavorToggleBox" class="flavor-toggle-box report-section hidden" data-report-section="flavor">
+        <button class="flavor-toggle-btn" type="button" onclick="toggleFlavorAnalysis()">
+          <span id="flavorHeading">口味分析</span>
+          <span class="flavor-toggle-icon">⌄</span>
+        </button>
+        <div class="flavor-toggle-content">
+          <div id="flavorChart" class="flavor-chart-layout"></div>
+        </div>
+      </div>
+      <div id="timeTrendToggleBox" class="flavor-toggle-box report-section hidden" data-report-section="time">
+        <button class="flavor-toggle-btn" type="button" onclick="toggleTimeTrend()">
+          <span id="timeTrendHeading">时间趋势</span>
+          <span class="flavor-toggle-icon">⌄</span>
+        </button>
+        <div class="flavor-toggle-content">
+          <div id="timeTrendChart" class="time-trend-chart"></div>
+        </div>
+      </div>
+      <div id="reportTable"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORE_PREFIX = 'ZLL';
+
+    const translations = {
+      zh: {
+        appTitle:'甘蔗汁小铺', switchLabel:'English', newOrder:'新订单', processing:'处理中订单', completed:'已完成订单', report:'分析报告',
+        orderNo:'订单号：', cartTitle:'当前订单商品', emptyCart:'还没有添加商品', next:'下一步', cancel:'取消', paymentTitle:'选择支付方式', paymentCartTitle:'购物车清单', quantity:'数量', unitPrice:'单价', subtotal:'小计', orderTotal:'商品总价', discountTotal:'优惠金额', payableTotal:'应付总价', cash:'现金', card:'刷卡', mixedPay:'现金&刷卡', back:'上一步', confirmOrder:'确认下单',
+        date:'日期：', startDate:'开始日期：', endDate:'结束日期：', showAll:'显示全部', today:'今天', recentThree:'最近三天', all:'全部', filter:'筛选器', totalCups:'总杯数', refillCount:'续杯数量', totalOrders:'总订单量', couponGrandTotal:'优惠卷使用总金额', cashTotal:'现金总额', cardTotal:'刷卡总额', totalAmount:'总金额', flavorSales:'口味分析',
+        normal:'正常', lessIce:'少冰', noIce:'去冰', none:'无', refill:'续杯', addRefill:'添加', delete:'删除', completeOrder:'完成订单', coupon:'$5 Off', addCoupon:'添加优惠卷', removeCoupon:'取消这张优惠卷',
+        noProcessing:'暂无处理中订单', noCompleted:'暂无已完成订单', noReport:'暂无报告数据', noFlavor:'暂无口味销量数据', noTimeTrend:'暂无时间趋势数据', timeTrend:'时间趋势', cups:'杯',
+        product:'商品', orderTime:'下单时间', completedTime:'完成时间', total:'总额', time:'时间',
+        chooseProduct:'请至少选择一个商品。', choosePayment:'请选择支付方式。', negativeAmount:'金额不能小于0。', zeroPayment:'现金和刷卡金额都是 $0，确认继续下单吗？', orderSuccess:'下单成功，订单已进入处理中。', deleteConfirm:'确定删除这个订单吗？',
+        flavors:{'原味':'原味','薄荷':'薄荷','菠萝':'菠萝','青提':'青提','柠檬':'柠檬','荔枝':'荔枝'},
+        products:{'原味甘蔗汁':'原味甘蔗汁','薄荷甘蔗汁':'薄荷甘蔗汁','菠萝甘蔗汁':'菠萝甘蔗汁','青提甘蔗汁':'青提甘蔗汁','柠檬甘蔗汁':'柠檬甘蔗汁','荔枝甘蔗汁':'荔枝甘蔗汁','续杯':'续杯'}
+      },
+      en: {
+        appTitle:'Sugarcane Juice Shop', switchLabel:'中文', newOrder:'New Order', processing:'Processing Orders', completed:'Completed Orders', report:'Analytics Report',
+        orderNo:'Order No.: ', cartTitle:'Current Order Items', emptyCart:'No items added yet', next:'Next', cancel:'Cancel', paymentTitle:'Select Payment Method', paymentCartTitle:'Cart Summary', quantity:'Qty', unitPrice:'Unit Price', subtotal:'Subtotal', orderTotal:'Items Total', discountTotal:'Discount', payableTotal:'Amount Due', cash:'Cash', card:'Card', mixedPay:'Cash & Card', back:'Back', confirmOrder:'Confirm Order',
+        date:'Date: ', startDate:'Start Date: ', endDate:'End Date: ', showAll:'Show All', today:'Today', recentThree:'Last 3 Days', all:'All', filter:'Filter', totalCups:'Total Cups', refillCount:'Refill Count', totalOrders:'Total Orders', couponGrandTotal:'Total Coupon Discount', cashTotal:'Cash Total', cardTotal:'Card Total', totalAmount:'Total Amount', flavorSales:'Flavor Analysis',
+        normal:'Regular Ice', lessIce:'Less Ice', noIce:'No Ice', none:'None', refill:'Refill', addRefill:'Add', delete:'Delete', completeOrder:'Complete Order', coupon:'$5 Off', addCoupon:'Add Coupon', removeCoupon:'Remove this coupon',
+        noProcessing:'No processing orders', noCompleted:'No completed orders', noReport:'No report data', noFlavor:'No flavor sales data', noTimeTrend:'No time trend data', timeTrend:'Time Trend', cups:'cups',
+        product:'Items', orderTime:'Order Time', completedTime:'Completion Time', total:'Total', time:'Time',
+        chooseProduct:'Please select at least one item.', choosePayment:'Please select a payment method.', negativeAmount:'Amount cannot be less than 0.', zeroPayment:'Both cash and card amounts are $0. Continue placing the order?', orderSuccess:'Order placed successfully and moved to Processing.', deleteConfirm:'Are you sure you want to delete this order?',
+        flavors:{'原味':'Original','薄荷':'Mint','菠萝':'Pineapple','青提':'Green Grape','柠檬':'Lemon','荔枝':'Lychee'},
+        products:{'原味甘蔗汁':'Original Sugarcane Juice','薄荷甘蔗汁':'Mint Sugarcane Juice','菠萝甘蔗汁':'Pineapple Sugarcane Juice','青提甘蔗汁':'Green Grape Sugarcane Juice','柠檬甘蔗汁':'Lemon Sugarcane Juice','荔枝甘蔗汁':'Lychee Sugarcane Juice','续杯':'Refill'}
+      }
+    };
+    let currentLang = localStorage.getItem('caneLanguage') || 'zh';
+    function t(key) { return translations[currentLang][key] ?? key; }
+    function displayProduct(name) { return translations[currentLang].products[name] || name; }
+    function displayFlavor(name) { return translations[currentLang].flavors[name] || name; }
+    function displayIce(name) { return name === '正常' ? t('normal') : name === '少冰' ? t('lessIce') : name === '去冰' ? t('noIce') : name; }
+    function updateClock() { document.getElementById('todayText').textContent = new Date().toLocaleString(currentLang === 'zh' ? 'zh-CN' : 'en-CA'); }
+    function applyLanguage() {
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+      document.title = t('appTitle');
+      const values = {appTitle:'appTitle',langSwitch:'switchLabel',tabOrder:'newOrder',tabProcessing:'processing',tabCompleted:'completed',tabReport:'report',orderNoLabel:'orderNo',cartTitle:'cartTitle',nextBtn:'next',paymentTitle:'paymentTitle',addCouponBtn:'addCoupon',cashMethodBtn:'cash',cardMethodBtn:'card',mixedMethodBtn:'mixedPay',cashLabel:'cash',cardLabel:'card',backBtn:'back',confirmBtn:'confirmOrder',processingHeading:'processing',completedHeading:'completed',showAllCompletedBtn:'showAll',reportHeading:'report',startDateLabel:'startDate',endDateLabel:'endDate',todayBtn:'today',recentThreeBtn:'recentThree',allBtn:'all',reportDisplayFilterBtn:'filter',summaryCountLabel:'totalCups',summaryRefillLabel:'refillCount',summaryOrderLabel:'totalOrders',summaryCouponLabel:'couponGrandTotal',summaryCashLabel:'cashTotal',summaryCardLabel:'cardTotal',summaryTotalLabel:'totalAmount',filterTotalLabel:'totalAmount',filterCashLabel:'cashTotal',filterCardLabel:'cardTotal',filterCouponLabel:'couponGrandTotal',filterOrdersLabel:'totalOrders',filterCupsLabel:'totalCups',filterRefillsLabel:'refillCount',filterFlavorLabel:'flavorSales',filterTimeLabel:'timeTrend',flavorHeading:'flavorSales',timeTrendHeading:'timeTrend'};
+      Object.entries(values).forEach(([id,key]) => { const el=document.getElementById(id); if(el) el.textContent=t(key); });
+      document.querySelectorAll('.cancel-btn').forEach(el => el.textContent=t('cancel'));
+      document.querySelectorAll('.date-label').forEach(el => el.textContent=t('date'));
+      updateClock();
+      renderProductGrid(); renderAll();
+      if (currentOrder) updatePaymentDefaults();
+    }
+    function toggleLanguage() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      localStorage.setItem('caneLanguage', currentLang);
+      applyLanguage();
+    }
+
+    const products = [
+      '原味甘蔗汁', '薄荷甘蔗汁', '菠萝甘蔗汁', '青提甘蔗汁', '柠檬甘蔗汁', '荔枝甘蔗汁', '续杯'
+    ];
+    const iceOptions = ['正常', '少冰', '去冰'];
+    const refillFlavorOptions = ['原味', '薄荷', '菠萝', '青提', '柠檬', '荔枝'];
+    let orders = JSON.parse(localStorage.getItem('caneOrders') || '[]');
+    let currentOrder = null;
+    let reportRange = 'all';
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function saveOrders() {
+      localStorage.setItem('caneOrders', JSON.stringify(orders));
+      renderAll();
+    startNewOrder();
+    }
+
+    function generateOrderNo() {
+      const d = new Date();
+      const ymd = d.getFullYear().toString() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+      const todayPrefix = `${STORE_PREFIX}-${ymd}-`;
+      const todayOrders = orders
+        .filter(o => o.orderNo && o.orderNo.startsWith(todayPrefix))
+        .map(o => parseInt(o.orderNo.slice(-4), 10))
+        .filter(n => !isNaN(n));
+      const nextNo = todayOrders.length ? Math.max(...todayOrders) + 1 : 1;
+      return `${todayPrefix}${String(nextNo).padStart(4,'0')}`;
+    }
+
+    function startNewOrder() {
+      currentOrder = {
+        orderNo: generateOrderNo(),
+        items: [],
+        cash: 0,
+        card: 0,
+        couponDiscount: 0,
+        paymentMethod: null
+      };
+      document.getElementById('newOrderNo').textContent = currentOrder.orderNo.slice(-4);
+      document.getElementById('orderForm').classList.remove('hidden');
+      document.getElementById('stepProducts').classList.remove('hidden');
+      document.getElementById('stepPayment').classList.add('hidden');
+      document.getElementById('cashCheck').checked = false;
+      document.getElementById('cardCheck').checked = false;
+      document.getElementById('cashAmount').value = 0;
+      document.getElementById('cardAmount').value = 0;
+      document.getElementById('cashAmount').disabled = true;
+      document.getElementById('cardAmount').disabled = true;
+      document.getElementById('paymentDetails').classList.add('hidden');
+      document.getElementById('confirmBtn').classList.add('hidden');
+      document.getElementById('cashPayRow').classList.add('hidden');
+      document.getElementById('cardPayRow').classList.add('hidden');
+      document.querySelectorAll('.payment-method-btn').forEach(btn => btn.classList.remove('active'));
+      renderProductGrid();
+      updatePaymentDefaults();
+    }
+
+    function cancelNewOrder() {
+      startNewOrder();
+    }
+
+    function renderProductGrid() {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = products.map((name, index) => {
+        const isRefill = name === '续杯';
+        return `
+        <div class="product-card" id="product-${index}" role="button" tabindex="0"
+             onclick="showIcePicker(${index})"
+             onkeydown="handleProductCardKey(event, ${index})">
+          <div class="product-head">
+            <h3>${index + 1}. ${displayProduct(name)}</h3>
+            <button class="product-confirm-btn hidden" id="product-confirm-${index}" type="button"
+              aria-label="${currentLang === 'en' ? 'Add' : '添加'}"
+              onclick="event.stopPropagation(); confirmProductSelection(${index})">+</button>
+          </div>
+          <div class="ice-picker hidden" id="ice-picker-${index}" onclick="event.stopPropagation()">
+            ${isRefill ? `
+              <div class="refill-section">
+                <div class="refill-option-group" id="refill-ice-group-${index}">
+                  ${iceOptions.map((ice, i) => `
+                    <button class="ice-chip refill-choice ${i === 0 ? 'selected-choice' : ''}" type="button"
+                      data-value="${ice}"
+                      onclick="selectRefillChoice(event, 'ice', ${index}, '${ice}')">${displayIce(ice)}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="refill-section">
+                <div class="refill-option-group" id="refill-flavor-group-${index}">
+                  ${refillFlavorOptions.map((flavor, i) => `
+                    <button class="ice-chip refill-choice ${i === 0 ? 'selected-choice' : ''}" type="button"
+                      data-value="${flavor}"
+                      onclick="selectRefillChoice(event, 'flavor', ${index}, '${flavor}')">${displayFlavor(flavor)}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+
+            ` : `
+              <div class="normal-ice-group" id="normal-ice-group-${index}">
+                ${iceOptions.map((ice, i) => `
+                  <button class="ice-chip normal-ice-choice ${i === 0 ? 'selected-choice' : ''}" type="button"
+                    data-value="${ice}"
+                    onclick="selectNormalIce(event, ${index}, '${ice}')">${displayIce(ice)}</button>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+      }).join('');
+      renderCart();
+    }
+
+    function showIcePicker(index) {
+      const targetPicker = document.getElementById(`ice-picker-${index}`);
+      const targetCard = document.getElementById(`product-${index}`);
+      const wasOpen = targetPicker && !targetPicker.classList.contains('hidden');
+
+      document.querySelectorAll('.ice-picker').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+
+      document.querySelectorAll('.product-confirm-btn').forEach(btn => btn.classList.add('hidden'));
+
+      if (!wasOpen && targetPicker && targetCard) {
+        targetPicker.classList.remove('hidden');
+        targetCard.classList.add('selected');
+        const confirmBtn = document.getElementById(`product-confirm-${index}`);
+        if (confirmBtn) confirmBtn.classList.remove('hidden');
+      }
+    }
+
+    function handleProductCardKey(event, index) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        showIcePicker(index);
+      }
+    }
+    function selectNormalIce(event, index, value) {
+      event.stopPropagation();
+      const group = document.getElementById(`normal-ice-group-${index}`);
+      if (!group) return;
+      group.querySelectorAll('.normal-ice-choice').forEach(btn => btn.classList.remove('selected-choice'));
+      event.currentTarget.classList.add('selected-choice');
+      group.dataset.selected = value;
+    }
+
+    function confirmProductSelection(index) {
+      const product = products[index];
+      if (product === '续杯') {
+        addRefillFromPicker(index);
+        return;
+      }
+      const group = document.getElementById(`normal-ice-group-${index}`);
+      const ice = (group && (group.dataset.selected || group.querySelector('.selected-choice')?.dataset.value)) || '正常';
+      addItem(index, ice);
+      const confirmBtn = document.getElementById(`product-confirm-${index}`);
+      if (confirmBtn) confirmBtn.classList.add('hidden');
+    }
+
+    function selectRefillChoice(event, type, index, value) {
+      event.stopPropagation();
+      const group = document.getElementById(`refill-${type}-group-${index}`);
+      if (!group) return;
+      group.querySelectorAll('.refill-choice').forEach(btn => btn.classList.remove('selected-choice'));
+      event.currentTarget.classList.add('selected-choice');
+      group.dataset.selected = value;
+    }
+
+    function addRefillFromPicker(index) {
+      if (!currentOrder) return;
+      const iceGroup = document.getElementById(`refill-ice-group-${index}`);
+      const flavorGroup = document.getElementById(`refill-flavor-group-${index}`);
+      const ice = (iceGroup && (iceGroup.dataset.selected || iceGroup.querySelector('.selected-choice')?.dataset.value)) || '正常';
+      const flavor = (flavorGroup && (flavorGroup.dataset.selected || flavorGroup.querySelector('.selected-choice')?.dataset.value)) || '原味';
+
+      currentOrder.items.push({
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        product: '续杯',
+        ice,
+        flavor
+      });
+
+      renderCart();
+      updatePaymentDefaults();
+
+      const picker = document.getElementById(`ice-picker-${index}`);
+      const card = document.getElementById(`product-${index}`);
+      if (picker) picker.classList.add('hidden');
+      if (card) card.classList.remove('selected');
+      const confirmBtn = document.getElementById(`product-confirm-${index}`);
+      if (confirmBtn) confirmBtn.classList.add('hidden');
+    }
+
+    function addItem(index, ice) {
+      if (!currentOrder) return;
+      currentOrder.items.push({
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        product: products[index],
+        ice
+      });
+      renderCart();
+      updatePaymentDefaults();
+
+      // 添加完成后自动收起冰度选择，并取消商品高亮
+      const picker = document.getElementById(`ice-picker-${index}`);
+      const card = document.getElementById(`product-${index}`);
+      if (picker) picker.classList.add('hidden');
+      if (card) card.classList.remove('selected');
+      const confirmBtn = document.getElementById(`product-confirm-${index}`);
+      if (confirmBtn) confirmBtn.classList.add('hidden');
+    }
+
+    function removeItem(id) {
+      if (!currentOrder) return;
+      currentOrder.items = currentOrder.items.filter(item => item.id !== id);
+      renderCart();
+      updatePaymentDefaults();
+    }
+
+    function renderCart() {
+      const cart = document.getElementById('cartList');
+      const actions = document.getElementById('productActions');
+      if (!cart || !currentOrder) return;
+      if (!currentOrder.items.length) {
+        cart.innerHTML = t('emptyCart');
+        if (actions) actions.classList.add('hidden');
+        return;
+      }
+      if (actions) actions.classList.remove('hidden');
+      cart.innerHTML = currentOrder.items.map((item, idx) => `
+        <div class="cart-item">
+          <span>${idx + 1}. ${itemDisplayName(item)}</span>
+          <button class="mini-danger" type="button" onclick="removeItem('${item.id}')">${t('delete')}</button>
+        </div>
+      `).join('');
+    }
+
+    function goPaymentStep() {
+      if (!currentOrder || currentOrder.items.length === 0) {
+        alert(t('chooseProduct'));
+        return;
+      }
+      document.getElementById('stepProducts').classList.add('hidden');
+      document.getElementById('stepPayment').classList.remove('hidden');
+    }
+
+    function backProductStep() {
+      document.getElementById('stepPayment').classList.add('hidden');
+      document.getElementById('stepProducts').classList.remove('hidden');
+    }
+
+    function selectPaymentMethod(type) {
+      if (!currentOrder) return;
+      currentOrder.paymentMethod = type;
+      const isCash = type === 'cash' || type === 'mixed';
+      const isCard = type === 'card' || type === 'mixed';
+      document.getElementById('cashCheck').checked = isCash;
+      document.getElementById('cardCheck').checked = isCard;
+      document.getElementById('cashAmount').disabled = !isCash;
+      document.getElementById('cardAmount').disabled = !isCard;
+      document.getElementById('paymentDetails').classList.remove('hidden');
+      document.getElementById('confirmBtn').classList.remove('hidden');
+      document.getElementById('cashPayRow').classList.toggle('hidden', !isCash);
+      document.getElementById('cardPayRow').classList.toggle('hidden', !isCard);
+      document.querySelectorAll('.payment-method-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(type === 'cash' ? 'cashMethodBtn' : type === 'card' ? 'cardMethodBtn' : 'mixedMethodBtn').classList.add('active');
+      updatePaymentDefaults();
+    }
+
+    function renderPaymentOrderSummary() {
+      const wrap = document.getElementById('paymentOrderSummary');
+      if (!wrap || !currentOrder) return;
+      const baseTotal = currentOrder.items.reduce((total, item) => total + itemUnitPrice(item), 0);
+      const discountTotal = Math.min(baseTotal, Number(currentOrder.couponDiscount || 0));
+      const payableTotal = Math.max(0, baseTotal - discountTotal);
+      const grouped = {};
+      currentOrder.items.forEach(item => {
+        const label = itemDisplayName(item);
+        if (!grouped[label]) grouped[label] = { qty: 0, unitPrice: itemUnitPrice(item) };
+        grouped[label].qty += 1;
+      });
+      const rows = Object.entries(grouped).map(([label, data]) => `
+        <div class="payment-cart-row">
+          <strong>${label}</strong>
+          <span>${data.qty}</span>
+          <span>$${data.unitPrice.toFixed(2)}</span>
+          <span>$${(data.qty * data.unitPrice).toFixed(2)}</span>
+        </div>
+      `).join('');
+      wrap.innerHTML = `
+        <div class="payment-cart-title">${t('paymentCartTitle')}</div>
+        <div class="payment-cart-row header">
+          <span>${t('product')}</span><span>${t('quantity')}</span><span>${t('unitPrice')}</span><span>${t('subtotal')}</span>
+        </div>
+        ${rows}
+        <div class="payment-cart-total"><span>${t('orderTotal')}</span><span>$${baseTotal.toFixed(2)}</span></div>
+        ${discountTotal > 0 ? `
+          <div class="payment-cart-total payment-cart-discount"><span>${t('discountTotal')}</span><span>−$${discountTotal.toFixed(2)}</span></div>
+          <div class="payment-cart-total payment-cart-payable"><span>${t('payableTotal')}</span><span>$${payableTotal.toFixed(2)}</span></div>
+        ` : ''}
+      `;
+    }
+
+    
+    function updatePaymentDefaults() {
+      if (!currentOrder) return;
+      const baseAmount = currentOrder.items.reduce((total, item) => total + itemUnitPrice(item), 0);
+      renderPaymentOrderSummary();
+      currentOrder.couponDiscount = Math.min(Number(currentOrder.couponDiscount || 0), baseAmount);
+      renderCouponTickets();
+      const payableAmount = Math.max(0, baseAmount - currentOrder.couponDiscount);
+      let cashBase = payableAmount;
+      let cardBase = payableAmount;
+      if (currentOrder.paymentMethod === 'cash') cardBase = 0;
+      if (currentOrder.paymentMethod === 'card') cashBase = 0;
+      if (currentOrder.paymentMethod === 'mixed') {
+        cashBase = 0;
+        cardBase = 0;
+      }
+      document.getElementById('cashAmount').value = cashBase.toFixed(2);
+      document.getElementById('cardAmount').value = cardBase.toFixed(2);
+    }
+
+    function renderCouponTickets() {
+      const wrap = document.getElementById('couponTickets');
+      if (!wrap || !currentOrder) return;
+      const count = Math.floor(Number(currentOrder.couponDiscount || 0) / 5);
+      wrap.classList.toggle('hidden', count === 0);
+      wrap.innerHTML = Array.from({ length: count }, () => `
+        <div class="coupon-ticket">
+          <div class="coupon-btn"><span>${t('coupon')}</span></div>
+          <button class="coupon-remove-btn" type="button" title="${t('removeCoupon')}" aria-label="${t('removeCoupon')}" onclick="removeOrderCoupon()">×</button>
+        </div>
+      `).join('');
+    }
+
+    function applyOrderCoupon() {
+      if (!currentOrder) return;
+      const baseAmount = currentOrder.items.reduce((total, item) => total + itemUnitPrice(item), 0);
+      if (Number(currentOrder.couponDiscount || 0) >= baseAmount) return;
+      currentOrder.couponDiscount = Number(currentOrder.couponDiscount || 0) + 5;
+      updatePaymentDefaults();
+    }
+
+    function removeOrderCoupon() {
+      if (!currentOrder || Number(currentOrder.couponDiscount || 0) <= 0) return;
+      currentOrder.couponDiscount = Math.max(0, Number(currentOrder.couponDiscount || 0) - 5);
+      updatePaymentDefaults();
+    }
+
+    function confirmOrder() {
+      if (!currentOrder?.paymentMethod) {
+        alert(t('choosePayment'));
+        return;
+      }
+      const cash = document.getElementById('cashCheck').checked ? parseFloat(document.getElementById('cashAmount').value || 0) : 0;
+      const card = document.getElementById('cardCheck').checked ? parseFloat(document.getElementById('cardAmount').value || 0) : 0;
+      if (cash < 0 || card < 0) {
+        alert(t('negativeAmount'));
+        return;
+      }
+      if (cash === 0 && card === 0) {
+        if (!confirm(t('zeroPayment'))) return;
+      }
+      const now = new Date();
+      orders.unshift({
+        ...currentOrder,
+        cash,
+        card,
+        total: cash + card,
+        status: 'processing',
+        createdAt: now.toISOString(),
+        completedAt: null
+      });
+      saveOrders();
+      startNewOrder();
+    }
+
+    function completeOrder(orderNo) {
+      const order = orders.find(o => o.orderNo === orderNo);
+      if (order) {
+        order.status = 'completed';
+        order.completedAt = new Date().toISOString();
+        saveOrders();
+      }
+    }
+
+    function deleteOrder(orderNo) {
+      if (!confirm(t('deleteConfirm'))) return;
+      orders = orders.filter(o => o.orderNo !== orderNo);
+      saveOrders();
+    }
+
+    function formatMoney(num) { return `$${Number(num || 0).toFixed(2)}`; }
+    function formatDateTime(iso) { return iso ? new Date(iso).toLocaleString(currentLang === 'zh' ? 'zh-CN' : 'en-CA') : '-'; }
+    function shortOrderNo(orderNo) { return orderNo ? orderNo.slice(-4) : ''; }
+    function itemUnitPrice(item) { return item.product === '续杯' ? 5 : 10; }
+    function itemDisplayName(item) {
+      if (item.product === '续杯') return `${t('refill')}-${displayIce(item.ice)}-${displayFlavor(item.flavor || '原味')}`;
+      return `${displayProduct(item.product)} (${displayIce(item.ice)})`;
+    }
+    function kitchenItemDisplayName(item) {
+      if (currentLang === 'zh' && item.product === '续杯') {
+        const flavor = displayFlavor(item.flavor || '原味');
+        return `${t('refill')}：${flavor} / 甘蔗汁 (${displayIce(item.ice)})`;
+      }
+      const name = itemDisplayName(item);
+      return currentLang === 'zh' ? name.replace('甘蔗汁', ' / 甘蔗汁') : name;
+    }
+    function dateKey(iso) {
+      const d = new Date(iso);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function groupedOrderItemsHtml(order) {
+      const grouped = {};
+      order.items.forEach(item => {
+        const key = kitchenItemDisplayName(item);
+        if (!grouped[key]) grouped[key] = { label: key, qty: 0 };
+        grouped[key].qty += 1;
+      });
+      return Object.values(grouped).map((item, idx) => `
+        <div class="item-line" style="font-size:26px;line-height:1.8;">
+          <strong>${idx + 1}. ${item.label}${item.qty > 1 ? ' ×' + item.qty : ''}</strong>
+        </div>
+      `).join('');
+    }
+
+    function orderItemsHtml(order) {
+      return order.items.map(item => `<div class="item-line">${itemDisplayName(item)}</div>`).join('');
+    }
+
+    function renderProcessing() {
+      const list = document.getElementById('processingList');
+      const processing = orders.filter(o => o.status === 'processing');
+      if (!processing.length) {
+        list.innerHTML = `<div class="empty">${t('noProcessing')}</div>`;
+        return;
+      }
+      list.innerHTML = processing.map(order => `
+        <div class="order-card" style="border-left-width:10px;padding:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;
+                    font-size:30px;font-weight:800;color:#2f7d32;">
+            <span>${t('orderNo')}${shortOrderNo(order.orderNo)}</span>
+            <span>${t('totalCups')}: ${order.items.length}</span>
+          </div>
+          ${groupedOrderItemsHtml(order)}
+          <div class="actions">
+            <button class="success" style="font-size:20px;padding:14px 22px;width:100%;" onclick="completeOrder('${order.orderNo}')">${t('completeOrder')}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearCompletedDate() {
+      document.getElementById('completedDate').value = '';
+      renderCompleted();
+    }
+
+    function renderCompleted() {
+      const wrap = document.getElementById('completedTable');
+      const filterDate = document.getElementById('completedDate').value;
+      let completed = orders.filter(o => o.status === 'completed');
+      if (filterDate) completed = completed.filter(o => dateKey(o.completedAt || o.createdAt) === filterDate);
+      if (!completed.length) {
+        wrap.innerHTML = `<div class="empty">${t('noCompleted')}</div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <table>
+          <thead><tr><th>${t('orderNo').replace('：','').replace(': ','')}</th><th>${t('product')}</th><th>${t('orderTime')}</th><th>${t('completedTime')}</th><th>${t('cash')}</th><th>${t('card')}</th><th>${t('total')}</th></tr></thead>
+          <tbody>
+            ${completed.map(order => `
+              <tr>
+                <td>${order.orderNo}</td>
+                <td>${order.items.map(i => itemDisplayName(i)).join('<br>')}</td>
+                <td>${formatDateTime(order.createdAt)}</td>
+                <td>${formatDateTime(order.completedAt)}</td>
+                <td>${formatMoney(order.cash)}</td>
+                <td>${formatMoney(order.card)}</td>
+                <td>${formatMoney(order.total)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function selectReportRange(range, button) {
+      reportRange = range;
+      document.getElementById('reportStartDate').value = '';
+      document.getElementById('reportEndDate').value = '';
+      document.querySelectorAll('.report-filter-btn').forEach(btn => btn.classList.remove('active'));
+      if (button) button.classList.add('active');
+      renderReport();
+    }
+
+    function handleReportDateChange() {
+      reportRange = 'date';
+      document.querySelectorAll('.report-filter-btn').forEach(btn => btn.classList.remove('active'));
+      renderReport();
+    }
+
+    function toggleReportDisplayFilter() {
+      document.getElementById('reportDisplayMenu').classList.toggle('hidden');
+    }
+
+    function applyReportVisibility() {
+      const selected = new Set(
+        Array.from(document.querySelectorAll('.report-section-check:checked')).map(input => input.value)
+      );
+      document.querySelectorAll('.report-section').forEach(section => {
+        section.classList.toggle('hidden', !selected.has(section.dataset.reportSection));
+      });
+    }
+
+
+    function getFlavorName(item) {
+      if (item.product === '续杯') {
+        return !item.flavor || item.flavor === '原味' ? '原味' : item.flavor;
+      }
+      const map = {
+        '原味甘蔗汁':'原味','薄荷甘蔗汁':'薄荷','菠萝甘蔗汁':'菠萝',
+        '青提甘蔗汁':'青提','柠檬甘蔗汁':'柠檬','荔枝甘蔗汁':'荔枝'
+      };
+      return map[item.product] || item.product;
+    }
+
+    function toggleFlavorAnalysis() {
+      const box = document.getElementById('flavorToggleBox');
+      if (box) box.classList.toggle('open');
+    }
+
+    function toggleTimeTrend() {
+      const box = document.getElementById('timeTrendToggleBox');
+      if (box) box.classList.toggle('open');
+    }
+
+    function renderFlavorChart(data) {
+      const wrap = document.getElementById('flavorChart');
+      const flavorOrder = ['原味','薄荷','菠萝','青提','柠檬','荔枝'];
+      const colors = ['#2f7d32','#65a30d','#f59e0b','#84cc16','#eab308','#db2777'];
+      const counts = Object.fromEntries(flavorOrder.map(x => [x,0]));
+
+      data.forEach(order => (order.items || []).forEach(item => {
+        const flavor = getFlavorName(item);
+        counts[flavor] = (counts[flavor] || 0) + 1;
+      }));
+
+      const rows = Object.entries(counts).filter(([,n]) => n > 0);
+      const total = rows.reduce((s,[,n]) => s+n,0);
+      if (!total) {
+        wrap.innerHTML = `<div class="chart-empty">${t('noFlavor')}</div>`;
+        return;
+      }
+
+      const r = 90, c = 2 * Math.PI * r;
+      let offset = 0;
+      const circles = rows.map(([name,count]) => {
+        const i = Math.max(0, flavorOrder.indexOf(name));
+        const color = colors[i] || '#64748b';
+        const len = count / total * c;
+        const svg = `<circle cx="120" cy="120" r="${r}" fill="none" stroke="${color}" stroke-width="48"
+          stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${-offset}" transform="rotate(-90 120 120)"></circle>`;
+        offset += len;
+        return svg;
+      }).join('');
+
+      const legend = rows.map(([name,count]) => {
+        const i = Math.max(0, flavorOrder.indexOf(name));
+        const color = colors[i] || '#64748b';
+        return `<div class="legend-row">
+          <span class="legend-dot" style="background:${color}"></span>
+          <strong>${displayFlavor(name)}</strong>
+          <span class="legend-count">${count} ${t('cups')}</span>
+          <span class="legend-percent">${(count/total*100).toFixed(1)}%</span>
+        </div>`;
+      }).join('');
+
+      wrap.innerHTML = `<svg class="pie-chart" viewBox="0 0 240 240">
+        ${circles}
+        <circle cx="120" cy="120" r="53" fill="white"></circle>
+        <text x="120" y="112" text-anchor="middle" font-size="20" font-weight="700" fill="#2f7d32">${t('totalCups')}</text>
+        <text x="120" y="140" text-anchor="middle" font-size="28" font-weight="800" fill="#1f2933">${total}</text>
+      </svg><div class="chart-legend">${legend}</div>`;
+    }
+
+    function renderTimeTrendChart(data) {
+      const wrap = document.getElementById('timeTrendChart');
+      const businessHours = Array.from({ length: 14 }, (_, i) => i + 11);
+      const hourly = new Map(businessHours.map(hour => [hour, 0]));
+      data.forEach(order => {
+        const d = new Date(order.completedAt || order.createdAt);
+        const hour = d.getHours() === 0 ? 24 : d.getHours();
+        if (hourly.has(hour)) hourly.set(hour, hourly.get(hour) + (order.items ? order.items.length : 0));
+      });
+      const points = businessHours.map(hour => [hour, hourly.get(hour)]);
+      if (!points.some(([, cups]) => cups > 0)) {
+        wrap.innerHTML = `<div class="chart-empty">${t('noTimeTrend')}</div>`;
+        return;
+      }
+
+      const width = 840, height = 320;
+      const margin = { left: 58, right: 24, top: 30, bottom: 72 };
+      const plotW = width - margin.left - margin.right;
+      const plotH = height - margin.top - margin.bottom;
+      const maxCups = Math.max(...points.map(([, cups]) => cups), 1);
+      const yMax = Math.max(4, Math.ceil(maxCups / 4) * 4);
+      const xAt = i => margin.left + (points.length === 1 ? plotW / 2 : i * plotW / (points.length - 1));
+      const yAt = value => margin.top + plotH - value / yMax * plotH;
+      const linePath = points.map(([, cups], i) => `${i === 0 ? 'M' : 'L'} ${xAt(i)} ${yAt(cups)}`).join(' ');
+
+      const yTicks = Array.from({ length: 5 }, (_, i) => {
+        const value = yMax * i / 4;
+        const y = yAt(value);
+        return `<line class="chart-grid-line" x1="${margin.left}" y1="${y}" x2="${width-margin.right}" y2="${y}"></line>
+          <text class="chart-axis-label" x="${margin.left-10}" y="${y+4}" text-anchor="end">${value}</text>`;
+      }).join('');
+
+      const xLabels = points.map(([hour], i) => {
+        const label = `${String(hour).padStart(2,'0')}:00`;
+        return `<text class="chart-axis-label" x="${xAt(i)}" y="${height-margin.bottom+22}" text-anchor="middle">${label}</text>`;
+      }).join('');
+
+      const dots = points.map(([, cups], i) => `<circle class="chart-point" cx="${xAt(i)}" cy="${yAt(cups)}" r="5"></circle>
+        <text class="chart-value-label" x="${xAt(i)}" y="${yAt(cups)-10}" text-anchor="middle">${cups}</text>`).join('');
+
+      wrap.innerHTML = `<svg class="time-trend-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${t('timeTrend')}">
+        ${yTicks}
+        <line class="chart-axis" x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${height-margin.bottom}"></line>
+        <line class="chart-axis" x1="${margin.left}" y1="${height-margin.bottom}" x2="${width-margin.right}" y2="${height-margin.bottom}"></line>
+        <path class="chart-line" d="${linePath}"></path>
+        ${dots}${xLabels}
+        <text class="chart-axis-label" x="16" y="${margin.top + plotH/2}" text-anchor="middle" transform="rotate(-90 16 ${margin.top + plotH/2})">${t('cups')}</text>
+        <text class="chart-axis-label" x="${margin.left + plotW/2}" y="${height-8}" text-anchor="middle">${t('time')}</text>
+      </svg>`;
+    }
+
+    function renderReport() {
+      const startDate = document.getElementById('reportStartDate').value;
+      const endDate = document.getElementById('reportEndDate').value;
+      let data = orders.filter(o => o.status === 'completed');
+      if (startDate || endDate) {
+        const startTime = startDate ? new Date(`${startDate}T00:00:00`).getTime() : -Infinity;
+        let endTime = Infinity;
+        if (endDate) {
+          const endBoundary = new Date(`${endDate}T00:00:00`);
+          endBoundary.setDate(endBoundary.getDate() + 1);
+          endTime = endBoundary.getTime();
+        }
+        data = data.filter(o => {
+          const time = new Date(o.completedAt || o.createdAt).getTime();
+          return time >= startTime && time < endTime;
+        });
+      } else if (reportRange === 'today') {
+        const todayKey = dateKey(new Date().toISOString());
+        data = data.filter(o => dateKey(o.completedAt || o.createdAt) === todayKey);
+      } else if (reportRange === 'recent3') {
+        const recentKeys = new Set(Array.from({ length: 3 }, (_, i) => {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          return dateKey(d.toISOString());
+        }));
+        data = data.filter(o => recentKeys.has(dateKey(o.completedAt || o.createdAt)));
+      }
+      const count = data.reduce((sum, o) => sum + (o.items ? o.items.length : 0), 0);
+      const refillCount = data.reduce((sum, o) => sum + (o.items || []).filter(item => item.product === '续杯').length, 0);
+      const orderCount = data.length;
+      const couponTotal = data.reduce((sum, o) => {
+        const legacyDiscount = Number(o.discounts?.cash || 0) + Number(o.discounts?.card || 0);
+        return sum + Number(o.couponDiscount ?? legacyDiscount ?? 0);
+      }, 0);
+      renderFlavorChart(data);
+      renderTimeTrendChart(data);
+      const cash = data.reduce((sum, o) => sum + Number(o.cash || 0), 0);
+      const card = data.reduce((sum, o) => sum + Number(o.card || 0), 0);
+      document.getElementById('reportCount').textContent = count;
+      document.getElementById('reportRefillCount').textContent = refillCount;
+      document.getElementById('reportOrderCount').textContent = orderCount;
+      document.getElementById('reportCouponTotal').textContent = formatMoney(couponTotal);
+      document.getElementById('reportCash').textContent = formatMoney(cash);
+      document.getElementById('reportCard').textContent = formatMoney(card);
+      document.getElementById('reportTotal').textContent = formatMoney(cash + card);
+
+      const wrap = document.getElementById('reportTable');
+      if (!data.length) {
+        wrap.innerHTML = `<div class="empty">${t('noReport')}</div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <table>
+          <thead><tr><th>${t('date').replace('：','').replace(': ','')}</th><th>${t('time')}</th><th>${t('orderNo').replace('：','').replace(': ','')}</th><th>${t('totalCups')}</th><th>${t('cashTotal')}</th><th>${t('cardTotal')}</th></tr></thead>
+          <tbody>
+            ${data.map(order => {
+              const d = new Date(order.completedAt || order.createdAt);
+              return `<tr>
+                <td>${dateKey(order.completedAt || order.createdAt)}</td>
+                <td>${d.toLocaleTimeString(currentLang === 'zh' ? 'zh-CN' : 'en-CA')}</td>
+                <td>${order.orderNo}</td>
+                <td>${order.items ? order.items.length : 0}</td>
+                <td>${formatMoney(order.cash)}</td>
+                <td>${formatMoney(order.card)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function showPage(pageId, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderAll();
+    startNewOrder();
+    }
+
+    function renderAll() {
+      renderProcessing();
+      renderCompleted();
+      renderReport();
+    }
+
+    renderAll();
+    startNewOrder();
+    applyLanguage();
+  </script>
+</body>
+</html>
