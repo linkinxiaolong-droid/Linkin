@@ -531,6 +531,7 @@
   <nav class="tabs">
     <button id="tabOrder" class="tab-btn active" onclick="showPage('orderPage', this)">新订单</button>
     <button id="tabProcessing" class="tab-btn" onclick="showPage('processingPage', this)">处理中订单</button>
+    <button id="tabReady" class="tab-btn" onclick="showPage('readyPage', this)">待取订单</button>
     <button id="tabCompleted" class="tab-btn" onclick="showPage('completedPage', this)">已完成订单</button>
     <button id="tabReport" class="tab-btn" onclick="showPage('reportPage', this)">分析报告</button>
   </nav>
@@ -585,6 +586,11 @@
     <section id="processingPage" class="page">
       <h2 id="processingHeading">处理中订单</h2>
       <div id="processingList" class="order-list"></div>
+    </section>
+
+    <section id="readyPage" class="page">
+      <h2 id="readyHeading">待取订单</h2>
+      <div id="readyList" class="order-list"></div>
     </section>
 
     <section id="completedPage" class="page">
@@ -660,22 +666,22 @@
 
     const translations = {
       zh: {
-        appTitle:'甘蔗汁小铺', switchLabel:'English', newOrder:'新订单', processing:'处理中订单', completed:'已完成订单', report:'分析报告',
+        appTitle:'甘蔗汁小铺', switchLabel:'English', newOrder:'新订单', processing:'处理中订单', ready:'待取订单', completed:'已完成订单', report:'分析报告',
         orderNo:'订单号：', cartTitle:'当前订单商品', emptyCart:'还没有添加商品', next:'下一步', cancel:'取消', paymentTitle:'选择支付方式', paymentCartTitle:'购物车清单', quantity:'数量', unitPrice:'单价', subtotal:'小计', orderTotal:'商品总价', discountTotal:'优惠金额', payableTotal:'应付总价', cash:'现金', card:'刷卡', mixedPay:'现金&刷卡', back:'上一步', confirmOrder:'确认下单',
         date:'日期：', startDate:'开始日期：', endDate:'结束日期：', showAll:'显示全部', today:'今天', recentThree:'最近三天', all:'全部', filter:'筛选器', totalCups:'总杯数', refillCount:'续杯数量', totalOrders:'总订单量', couponGrandTotal:'优惠卷使用总金额', cashTotal:'现金总额', cardTotal:'刷卡总额', totalAmount:'总金额', flavorSales:'口味分析',
-        normal:'正常', lessIce:'少冰', noIce:'去冰', none:'无', refill:'续杯', addRefill:'添加', delete:'删除', completeOrder:'完成订单', coupon:'$5 Off', addCoupon:'添加优惠卷', removeCoupon:'取消这张优惠卷',
-        noProcessing:'暂无处理中订单', noCompleted:'暂无已完成订单', noReport:'暂无报告数据', noFlavor:'暂无口味销量数据', noTimeTrend:'暂无时间趋势数据', timeTrend:'时间趋势', cups:'杯',
+        normal:'正常', lessIce:'少冰', noIce:'去冰', none:'无', refill:'续杯', addRefill:'添加', delete:'删除', serveOrder:'出餐', pickedUp:'已取', coupon:'$5 Off', addCoupon:'添加优惠卷', removeCoupon:'取消这张优惠卷',
+        noProcessing:'暂无处理中订单', noReady:'暂无待取订单', noCompleted:'暂无已完成订单', noReport:'暂无报告数据', noFlavor:'暂无口味销量数据', noTimeTrend:'暂无时间趋势数据', timeTrend:'时间趋势', cups:'杯',
         product:'商品', orderTime:'下单时间', completedTime:'完成时间', total:'总额', time:'时间',
         chooseProduct:'请至少选择一个商品。', choosePayment:'请选择支付方式。', negativeAmount:'金额不能小于0。', zeroPayment:'现金和刷卡金额都是 $0，确认继续下单吗？', orderSuccess:'下单成功，订单已进入处理中。', deleteConfirm:'确定删除这个订单吗？',
         flavors:{'原味':'原味','薄荷':'薄荷','菠萝':'菠萝','青提':'青提','柠檬':'柠檬','荔枝':'荔枝'},
         products:{'原味甘蔗汁':'原味甘蔗汁','薄荷甘蔗汁':'薄荷甘蔗汁','菠萝甘蔗汁':'菠萝甘蔗汁','青提甘蔗汁':'青提甘蔗汁','柠檬甘蔗汁':'柠檬甘蔗汁','荔枝甘蔗汁':'荔枝甘蔗汁','续杯':'续杯'}
       },
       en: {
-        appTitle:'Sugarcane Juice Shop', switchLabel:'中文', newOrder:'New Order', processing:'Processing Orders', completed:'Completed Orders', report:'Analytics Report',
+        appTitle:'Sugarcane Juice Shop', switchLabel:'中文', newOrder:'New Order', processing:'Processing Orders', ready:'Ready for Pickup', completed:'Completed Orders', report:'Analytics Report',
         orderNo:'Order No.: ', cartTitle:'Current Order Items', emptyCart:'No items added yet', next:'Next', cancel:'Cancel', paymentTitle:'Select Payment Method', paymentCartTitle:'Cart Summary', quantity:'Qty', unitPrice:'Unit Price', subtotal:'Subtotal', orderTotal:'Items Total', discountTotal:'Discount', payableTotal:'Amount Due', cash:'Cash', card:'Card', mixedPay:'Cash & Card', back:'Back', confirmOrder:'Confirm Order',
         date:'Date: ', startDate:'Start Date: ', endDate:'End Date: ', showAll:'Show All', today:'Today', recentThree:'Last 3 Days', all:'All', filter:'Filter', totalCups:'Total Cups', refillCount:'Refill Count', totalOrders:'Total Orders', couponGrandTotal:'Total Coupon Discount', cashTotal:'Cash Total', cardTotal:'Card Total', totalAmount:'Total Amount', flavorSales:'Flavor Analysis',
-        normal:'Regular Ice', lessIce:'Less Ice', noIce:'No Ice', none:'None', refill:'Refill', addRefill:'Add', delete:'Delete', completeOrder:'Complete Order', coupon:'$5 Off', addCoupon:'Add Coupon', removeCoupon:'Remove this coupon',
-        noProcessing:'No processing orders', noCompleted:'No completed orders', noReport:'No report data', noFlavor:'No flavor sales data', noTimeTrend:'No time trend data', timeTrend:'Time Trend', cups:'cups',
+        normal:'Regular Ice', lessIce:'Less Ice', noIce:'No Ice', none:'None', refill:'Refill', addRefill:'Add', delete:'Delete', serveOrder:'Serve', pickedUp:'Picked Up', coupon:'$5 Off', addCoupon:'Add Coupon', removeCoupon:'Remove this coupon',
+        noProcessing:'No processing orders', noReady:'No orders ready for pickup', noCompleted:'No completed orders', noReport:'No report data', noFlavor:'No flavor sales data', noTimeTrend:'No time trend data', timeTrend:'Time Trend', cups:'cups',
         product:'Items', orderTime:'Order Time', completedTime:'Completion Time', total:'Total', time:'Time',
         chooseProduct:'Please select at least one item.', choosePayment:'Please select a payment method.', negativeAmount:'Amount cannot be less than 0.', zeroPayment:'Both cash and card amounts are $0. Continue placing the order?', orderSuccess:'Order placed successfully and moved to Processing.', deleteConfirm:'Are you sure you want to delete this order?',
         flavors:{'原味':'Original','薄荷':'Mint','菠萝':'Pineapple','青提':'Green Grape','柠檬':'Lemon','荔枝':'Lychee'},
@@ -691,7 +697,7 @@
     function applyLanguage() {
       document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
       document.title = t('appTitle');
-      const values = {appTitle:'appTitle',langSwitch:'switchLabel',tabOrder:'newOrder',tabProcessing:'processing',tabCompleted:'completed',tabReport:'report',orderNoLabel:'orderNo',cartTitle:'cartTitle',nextBtn:'next',paymentTitle:'paymentTitle',addCouponBtn:'addCoupon',cashMethodBtn:'cash',cardMethodBtn:'card',mixedMethodBtn:'mixedPay',cashLabel:'cash',cardLabel:'card',backBtn:'back',confirmBtn:'confirmOrder',processingHeading:'processing',completedHeading:'completed',showAllCompletedBtn:'showAll',reportHeading:'report',startDateLabel:'startDate',endDateLabel:'endDate',todayBtn:'today',recentThreeBtn:'recentThree',allBtn:'all',reportDisplayFilterBtn:'filter',summaryCountLabel:'totalCups',summaryRefillLabel:'refillCount',summaryOrderLabel:'totalOrders',summaryCouponLabel:'couponGrandTotal',summaryCashLabel:'cashTotal',summaryCardLabel:'cardTotal',summaryTotalLabel:'totalAmount',filterTotalLabel:'totalAmount',filterCashLabel:'cashTotal',filterCardLabel:'cardTotal',filterCouponLabel:'couponGrandTotal',filterOrdersLabel:'totalOrders',filterCupsLabel:'totalCups',filterRefillsLabel:'refillCount',filterFlavorLabel:'flavorSales',filterTimeLabel:'timeTrend',flavorHeading:'flavorSales',timeTrendHeading:'timeTrend'};
+      const values = {appTitle:'appTitle',langSwitch:'switchLabel',tabOrder:'newOrder',tabProcessing:'processing',tabReady:'ready',tabCompleted:'completed',tabReport:'report',orderNoLabel:'orderNo',cartTitle:'cartTitle',nextBtn:'next',paymentTitle:'paymentTitle',addCouponBtn:'addCoupon',cashMethodBtn:'cash',cardMethodBtn:'card',mixedMethodBtn:'mixedPay',cashLabel:'cash',cardLabel:'card',backBtn:'back',confirmBtn:'confirmOrder',processingHeading:'processing',readyHeading:'ready',completedHeading:'completed',showAllCompletedBtn:'showAll',reportHeading:'report',startDateLabel:'startDate',endDateLabel:'endDate',todayBtn:'today',recentThreeBtn:'recentThree',allBtn:'all',reportDisplayFilterBtn:'filter',summaryCountLabel:'totalCups',summaryRefillLabel:'refillCount',summaryOrderLabel:'totalOrders',summaryCouponLabel:'couponGrandTotal',summaryCashLabel:'cashTotal',summaryCardLabel:'cardTotal',summaryTotalLabel:'totalAmount',filterTotalLabel:'totalAmount',filterCashLabel:'cashTotal',filterCardLabel:'cardTotal',filterCouponLabel:'couponGrandTotal',filterOrdersLabel:'totalOrders',filterCupsLabel:'totalCups',filterRefillsLabel:'refillCount',filterFlavorLabel:'flavorSales',filterTimeLabel:'timeTrend',flavorHeading:'flavorSales',timeTrendHeading:'timeTrend'};
       Object.entries(values).forEach(([id,key]) => { const el=document.getElementById(id); if(el) el.textContent=t(key); });
       document.querySelectorAll('.cancel-btn').forEach(el => el.textContent=t('cancel'));
       document.querySelectorAll('.date-label').forEach(el => el.textContent=t('date'));
@@ -1166,6 +1172,7 @@
         total: cash + card,
         status: 'processing',
         createdAt: now.toISOString(),
+        readyAt: null,
         completedAt: null
       };
       orders.unshift(placedOrder);
@@ -1174,7 +1181,17 @@
       startNewOrder();
     }
 
-    function completeOrder(orderNo) {
+    function serveOrder(orderNo) {
+      const order = orders.find(o => o.orderNo === orderNo);
+      if (order) {
+        order.status = 'ready';
+        order.readyAt = new Date().toISOString();
+        saveOrders();
+        syncOrderToCloud(order);
+      }
+    }
+
+    function markOrderPickedUp(orderNo) {
       const order = orders.find(o => o.orderNo === orderNo);
       if (order) {
         order.status = 'completed';
@@ -1246,7 +1263,29 @@
           </div>
           ${groupedOrderItemsHtml(order)}
           <div class="actions">
-            <button class="success" style="font-size:20px;padding:14px 22px;width:100%;" onclick="completeOrder('${order.orderNo}')">${t('completeOrder')}</button>
+            <button class="success" style="font-size:20px;padding:14px 22px;width:100%;" onclick="serveOrder('${order.orderNo}')">${t('serveOrder')}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderReady() {
+      const list = document.getElementById('readyList');
+      const ready = orders.filter(o => o.status === 'ready');
+      if (!ready.length) {
+        list.innerHTML = `<div class="empty">${t('noReady')}</div>`;
+        return;
+      }
+      list.innerHTML = ready.map(order => `
+        <div class="order-card" style="border-left-width:10px;padding:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;
+                    font-size:30px;font-weight:800;color:#2f7d32;">
+            <span>${t('orderNo')}${shortOrderNo(order.orderNo)}</span>
+            <span>${t('totalCups')}: ${order.items.length}</span>
+          </div>
+          ${groupedOrderItemsHtml(order)}
+          <div class="actions">
+            <button class="success" style="font-size:20px;padding:14px 22px;width:100%;" onclick="markOrderPickedUp('${order.orderNo}')">${t('pickedUp')}</button>
           </div>
         </div>
       `).join('');
@@ -1516,6 +1555,7 @@
 
     function renderAll() {
       renderProcessing();
+      renderReady();
       renderCompleted();
       renderReport();
     }
